@@ -36,4 +36,17 @@ python benchmark.py
 
 Os cinco componentes são obtidos diretamente dos próprios repositórios em revisões imutáveis; a integração não replica manualmente as implementações. O teste integrado verifica carga inicial, atualização, bloqueio de qualidade, preservação do snapshot, replay, idempotência, checkpoint, auditoria e agregações Gold.
 
-O benchmark mede geração de dados, ingestão, exportação, transformações, qualidade, escrita Parquet e auditoria em ambiente local, com aquecimento e três repetições por cenário. A consulta de verificação Gold fica fora da medição. Volumes iniciais de 10 mil e 100 mil entidades foram escolhidos para validar o fluxo completo, não para extrapolar desempenho em cluster. Resultados pendentes de validação.
+O benchmark mede geração de dados, ingestão, exportação, transformações, qualidade, escrita Parquet e auditoria em ambiente local, com aquecimento e três repetições por cenário. A consulta de verificação Gold fica fora da medição. Volumes iniciais de 10 mil e 100 mil entidades foram escolhidos para validar o fluxo completo, não para extrapolar desempenho em cluster.
+
+## Resultados da validação
+
+O [GitHub Actions](https://github.com/KetlenGeo/end-to-end-data-pipeline/actions/runs/46544321973) confirmou o teste integrado e 12 medições no commit `cbfb8dbb0e189444bd6e01f7ffff90a00b51c9b2`. Spark 4.0.1, Python 3.11.18, local[2].
+
+| Entidades | Carga inicial (s) | Carga incremental (s) |
+| ---: | ---: | ---: |
+| 10000 | 1.643 | 1.304 |
+| 100000 | 2.980 | 2.429 |
+
+As cargas incrementais recebem metade do volume inicial, mas reconstroem a Silver integralmente. As medianas incluem geração, processamento e persistência local; a verificação Gold é externa ao cronômetro. Não são comparações entre estratégias equivalentes nem evidência de escalabilidade em cluster.
+
+[Medições originais](benchmarks/resultados.jsonl).
