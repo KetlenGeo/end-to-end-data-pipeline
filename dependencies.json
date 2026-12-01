@@ -1,0 +1,7 @@
+{
+  "synthetic-data-generator": "b2f4ff90197db7beda513149727112385fd1d527",
+  "data-ingestion-framework": "e73e04bc22111a6f86642905a5bcaf63a58f456b",
+  "pyspark-transformation-framework": "559b8940c0af335c7b4ce3b6ab39125c1769fdc0",
+  "data-quality-framework": "b1bf0e784f50a1eca8d3f3a80a85c4127fd69577",
+  "data-pipeline-observability": "43af46a3e3676ad8d83b1e04a90442f9bbdc9db1"
+}

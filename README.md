@@ -1,3 +1,39 @@
 # End-to-End Data Pipeline
 
-Projeto em validação.
+Pipeline demonstrativo de arquitetura Medallion, integrando cinco projetos independentes por commits fixados em `dependencies.json`. Dados exclusivamente fictícios.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+ A[Gerador sintético: dimensão cliente] --> B[Origem de eventos SQLite]
+ B --> C[Bronze: log e checkpoint]
+ C --> D[Silver: último estado e qualidade]
+ D --> E[Quarentena Parquet]
+ D --> F[Gold: indicadores por status]
+ F --> G[Ponteiro de snapshot]
+ C --> H[Auditoria]
+ D --> H
+ F --> H
+```
+
+O gerador original fornece a dimensão de clientes; um adaptador cria eventos financeiros fictícios versionados. Bronze mantém o log imutável em SQLite com watermark composto e exporta JSONL em fluxo. Silver usa deduplicação determinística, validação referencial e regras de qualidade. Gold agrega valores em centavos e quantidade por status. O monitor registra etapas e falhas.
+
+A publicação local usa snapshots independentes e substituição atômica do ponteiro CURRENT após escrita de Silver e Gold. Uma falha de qualidade preserva o snapshot publicado, mas o log Bronze e checkpoint já confirmados permanecem disponíveis para reconstrução. A camada Silver é reconstruída a partir de todo o Bronze em cada execução; não representa merge incremental em lakehouse. O exemplo pressupõe um escritor por diretório, sem garantia de atomicidade distribuída entre auditoria e publicação. Snapshots anteriores e incompletos permanecem para inspeção e requerem política de retenção do consumidor.
+
+## Execução
+
+Python 3.11, Java 17 e Git.
+
+```bash
+python -m pip install -r requirements.txt
+python bootstrap.py
+python pipeline.py --entities 10000 --version 1
+python pipeline.py --entities 10000 --version 2
+python -m unittest discover -s tests -v
+python benchmark.py
+```
+
+Os cinco componentes são obtidos diretamente dos próprios repositórios em revisões imutáveis; a integração não replica manualmente as implementações. O teste integrado verifica carga inicial, atualização, bloqueio de qualidade, preservação do snapshot, replay, idempotência, checkpoint, auditoria e agregações Gold.
+
+O benchmark mede geração de dados, ingestão, exportação, transformações, qualidade, escrita Parquet e auditoria em ambiente local, com aquecimento e três repetições por cenário. A consulta de verificação Gold fica fora da medição. Volumes iniciais de 10 mil e 100 mil entidades foram escolhidos para validar o fluxo completo, não para extrapolar desempenho em cluster. Resultados pendentes de validação.

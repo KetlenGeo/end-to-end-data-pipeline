@@ -1,0 +1,6 @@
+.deps/
+output/
+__pycache__/
+*.pyc
+.venv/
+resultados.jsonl
