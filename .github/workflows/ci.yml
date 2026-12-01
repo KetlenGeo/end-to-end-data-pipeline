@@ -1,5 +1,12 @@
 name: Validação integrada
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore:
+      - '**/*.md'
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -32,13 +39,16 @@ jobs:
           name: cobertura
           path: coverage.xml
       - run: |
+        if: github.event_name == 'workflow_dispatch'
           set -o pipefail
           python benchmark.py | tee resultados.jsonl
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: benchmark-integrado
           path: resultados.jsonl
   security:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -50,3 +50,7 @@ O [GitHub Actions](https://github.com/KetlenGeo/end-to-end-data-pipeline/actions
 As cargas incrementais recebem metade do volume inicial, mas reconstroem a Silver integralmente. As medianas incluem geração, processamento e persistência local; a verificação Gold é externa ao cronômetro. Não são comparações entre estratégias equivalentes nem evidência de escalabilidade em cluster.
 
 [Medições originais](benchmarks/resultados.jsonl).
+
+## Revisão de qualidade de código
+
+A revisão funcional com Ruff e cobertura de testes foi concluída no [GitHub Actions](https://github.com/KetlenGeo/end-to-end-data-pipeline/actions/runs/46547244620). Cobertura de linhas observada na revisão: 87%. A cobertura não comprova ausência de defeitos. A validação automática executa testes e análise estática em alterações de código; verificações de segurança e benchmarks podem ser acionadas manualmente em Actions. Os resultados históricos permanecem associados aos commits e ambientes originais.
