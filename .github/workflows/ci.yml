@@ -38,8 +38,9 @@ jobs:
         with:
           name: cobertura
           path: coverage.xml
-      - run: |
+      - name: Benchmark integrado
         if: github.event_name == 'workflow_dispatch'
+        run: |
           set -o pipefail
           python benchmark.py | tee resultados.jsonl
       - uses: actions/upload-artifact@v4
